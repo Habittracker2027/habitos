@@ -108,6 +108,7 @@ const falla = (m) => { throw new Error(m); };
 const texto = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const veces = (v) => Number.isInteger(v) && v >= 1 && v <= 7;
 
+export const estadoVacio = () => ({ inicio: fechaLocal(), habitos: [], marcas: {}, cantidades: {} });
 export const crearCopia = (e) => ({ app: 'habitos', formato: 1, creada: new Date().toISOString(), estado: e });
 export function leerCopia(contenido) {
   let c;

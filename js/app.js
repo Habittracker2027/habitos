@@ -8,10 +8,10 @@ import { progreso, abrirAjustes, cargarArchivo, editar, mayus, fechaLarga } from
 const vista = document.getElementById('vista');
 const horizonte = crearHorizonte();
 const app = {
-  estado: { inicio: L.fechaLocal(), habitos: [], marcas: {}, cantidades: {} },
+  estado: L.estadoVacio(),
   hoy: L.fechaLocal(),
   async guardar() { pintar(); await persistir(); },
-  async reemplazar(nuevo) { app.estado = nuevo; elegida = app.hoy; await app.guardar(); aviso('Hábitos cargados.'); },
+  async reemplazar(nuevo, texto = 'Hábitos cargados.') { app.estado = nuevo; elegida = app.hoy; seccion = 'hoy'; await app.guardar(); aviso(texto); },
 };
 let elegida = app.hoy;
 

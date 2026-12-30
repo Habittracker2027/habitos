@@ -64,10 +64,19 @@ export function abrirAjustes(app) {
       h('p', {}, 'Tus datos están solo en este teléfono. Guarda una copia de vez en cuando.'),
       h('div', { class: 'par' }, h('button', { class: 'boton', onclick: () => guardarCopia(e) }, 'Guardar copia'),
         h('button', { class: 'boton', onclick: () => cargarArchivo(app, () => d.close()) }, 'Cargar archivo')),
+      h('h3', {}, 'Empezar de cero'),
+      h('p', {}, 'Borra todos los hábitos y todo lo que has marcado.'),
+      h('div', { class: 'par' }, h('button', { class: 'boton', onclick: () => borrarTodo(app, () => d.close()) }, 'Borrar todo')),
       h('small', {}, `Versión ${self.VERSION_APP}`),
     ],
     pie: listo(() => d),
   });
+}
+
+async function borrarTodo(app, alTerminar) {
+  if (!await confirmar('¿Borrar todo?', 'Se borran tus hábitos y todo lo marcado en este teléfono. No se puede deshacer. Si quieres conservar algo, cancela y guarda una copia primero.', 'Borrar todo')) return;
+  alTerminar();
+  await app.reemplazar(L.estadoVacio(), 'Listo, la app quedó vacía.');
 }
 
 async function guardarCopia(e) {
@@ -81,15 +90,22 @@ async function guardarCopia(e) {
 }
 
 export function cargarArchivo(app, alTerminar) {
-  const campo = h('input', { type: 'file', accept: '.json,application/json', onchange: async () => {
+  // Va dentro de la página: Safari puede descartar un campo suelto mientras se elige el archivo, y no avisa.
+  document.getElementById('archivo')?.remove();
+  const campo = h('input', { id: 'archivo', type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => {
     const archivo = campo.files[0];
+    campo.remove();
     if (!archivo) return;
     let nuevo;
-    try { nuevo = L.leerCopia(await archivo.text()); } catch (err) { aviso(err.message); return; }
+    try { nuevo = L.leerCopia(await archivo.text()); } catch (err) {
+      const d = hoja({ titulo: 'No se pudo cargar', cuerpo: h('p', {}, err instanceof DOMException ? 'No se pudo leer el archivo. Ábrelo una vez en Archivos e inténtalo de nuevo.' : err.message), pie: listo(() => d) });
+      return;
+    }
     if (app.estado.habitos.length && !await confirmar('¿Reemplazar tus datos?', 'Se borra lo que hay ahora en la app y queda lo del archivo.', 'Reemplazar')) return;
     await app.reemplazar(nuevo);
     alTerminar?.();
   } });
+  document.body.append(campo);
   campo.click();
 }
 
